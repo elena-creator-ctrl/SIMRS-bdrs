@@ -1,6 +1,7 @@
 """Komponen tampilan bersama untuk SIMRS BDRS (gaya mengikuti blueprint: merah darah, panel putih, sidebar gelap)."""
 from __future__ import annotations
 
+import hashlib
 import html
 from datetime import date, datetime
 from typing import Any, Callable, Sequence
@@ -331,9 +332,15 @@ def table(rows: Sequence[dict[str, Any]], columns: dict[str, str], *, key: str |
     if height:
         kwargs["height"] = height
     if select:
-        event = st.dataframe(frame, key=key, on_select="rerun", selection_mode="single-row", **kwargs)
+        # Streamlit mengingat pilihan sebagai nomor baris. Bila isi daftar berubah (mis. kantong baru saja
+        # dikeluarkan), nomor lama bisa menunjuk baris lain atau di luar daftar. Kunci tabel diikat ke isi
+        # kolom pertama sehingga pilihan otomatis direset setiap kali daftar berubah.
+        first = next(iter(columns))
+        digest = hashlib.md5("|".join(str(row.get(first)) for row in rows).encode("utf-8")).hexdigest()[:10]
+        event = st.dataframe(frame, key=f"{key}_{digest}" if key else None, on_select="rerun",
+                             selection_mode="single-row", **kwargs)
         chosen = event.selection.rows
-        return rows[chosen[0]] if chosen else None
+        return rows[chosen[0]] if chosen and chosen[0] < len(rows) else None
     st.dataframe(frame, key=key, **kwargs)
     return None
 
