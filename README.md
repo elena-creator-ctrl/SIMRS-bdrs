@@ -1,93 +1,68 @@
-# SIMRS — Modul BDRS dan Blood Tracking
+# SIMRS BDRS — Blood Tracking System
 
-Prototipe akademik Bank Darah Rumah Sakit berbasis Python, Streamlit, dan SQLite. Semua isi seed adalah data dummy; aplikasi ini bukan sistem klinis dan tidak boleh dipakai untuk keputusan pelayanan nyata.
+Prototipe akademik Bank Darah Rumah Sakit (BDRS) berbasis Python, Streamlit, dan SQLite, mengikuti *Blueprint BDRS Blood Tracking System* dan sembilan flowchart alur kerja. **Seluruh data adalah dummy** — aplikasi ini bukan sistem klinis dan tidak boleh dipakai untuk keputusan pelayanan nyata.
 
-## Menjalankan lokal di Windows
-
-Buka PowerShell, pindah ke folder proyek, pasang dependensi ke virtual environment proyek, lalu jalankan aplikasi:
+## Menjalankan (Windows / PowerShell)
 
 ```powershell
-Set-Location "C:\Users\Shannon Elena\Python"
-python -m venv .venv
-New-Item -ItemType Directory -Path .streamlit -Force | Out-Null
-$env:STREAMLIT_CONFIG_DIR = "$PWD\.streamlit"
-$env:STREAMLIT_BROWSER_GATHER_USAGE_STATS = "false"
+cd "E:\Download new\SIMRS-bdrs"          # sesuaikan dengan lokasi folder proyek
+python -m venv .venv                      # lewati bila folder .venv sudah ada
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run simrs.py
 ```
 
-Buka URL lokal yang ditampilkan Streamlit, umumnya `http://localhost:8501` (Streamlit dapat memilih port lain bila 8501 sedang dipakai). Bila `.venv` sudah ada, lewati `python -m venv .venv`. Perintah memakai Python virtual environment secara langsung sehingga tidak memerlukan aktivasi PowerShell. `STREAMLIT_CONFIG_DIR` mengarahkan konfigurasi ke folder proyek.
+Buka `http://localhost:8501`. Saat pertama dijalankan, database `bdrs_tracking.db` dibuat otomatis dan diisi data contoh 2 minggu terakhir (beberapa detik). Untuk mengulang dari awal, hentikan aplikasi lalu hapus `bdrs_tracking.db*`. Lokasi database bisa diubah dengan variabel lingkungan `SIMRS_DB_PATH`.
 
-Database `simrs_bdrs.db` dibuat otomatis di folder aplikasi. Jika tabel order atau stok masih kosong, data demo di-seed. Data yang telah ada tidak ditimpa ketika aplikasi dijalankan kembali.
+## Akun demo (kata sandi semua: `Demo1234`)
 
-## Menjalankan pengujian alur
+| Username | Peran | Unit / organisasi |
+|---|---|---|
+| `admin` | Admin SIMRS — kelola akun & hak akses, lihat laporan/audit | — |
+| `hendra` | Kepala Bank Darah — persetujuan pemusnahan, laporan, audit | — |
+| `dimas`, `sari` | Petugas BDRS — operasional harian | — |
+| `arif` / `lina` | Dokter | Instalasi Bedah Sentral / Bangsal Ortopedi |
+| `maya` / `bayu` | Perawat | Instalasi Bedah Sentral / Bangsal Ortopedi |
+| `ibs` / `bangsal` | Unit Layanan | Instalasi Bedah Sentral / Bangsal Ortopedi |
+| `pmi` | UTD PMI — permintaan stok, manifest, retur, recall | UTD PMI Kota (dummy) |
+
+Halaman login punya tombol **Pakai** untuk mengisi akun demo. Akun baru buatan admin wajib mengganti kata sandi saat login pertama. Akun terkunci 15 menit setelah 5 kali salah kata sandi, dan sesi berakhir setelah 30 menit tidak aktif.
+
+## Fitur utama
+
+- **Dashboard real-time:** stok per golongan & komponen, darah masuk/keluar 7 hari, mendekati kedaluwarsa, kantong tersimpan lama (FEFO), dan aktivitas terbaru. Ada versi khusus untuk ruangan dan UTD.
+- **Penerimaan batch:** banyak kantong dalam satu formulir, ID unit + QR otomatis per kantong, dan lembar label siap cetak. Kiriman UTD (manifest) diinspeksi per kantong; kantong yang ditolak otomatis diajukan retur.
+- **Karantina → pemeriksaan:** kantong baru selalu berstatus Karantina. Hanya hasil *Layak* dengan semua kriteria terpenuhi yang membuat kantong Tersedia. Kantong karantina, kedaluwarsa, atau terkena recall otomatis tidak bisa dialokasikan maupun dikeluarkan.
+- **Permintaan → sampel → crossmatch (FEFO) → distribusi:** pengeluaran wajib scan QR kantong (scanner USB, kamera, atau foto) dan checklist verifikasi. Tersedia juga pelepasan darurat CITO dengan crossmatch paralel.
+- **Ruangan:** verifikasi dua petugas, tanda vital sebelum/15 menit/sesudah transfusi, pengembalian kantong (batas waktu di luar penyimpanan), dan laporan reaksi.
+- **Pengembalian & pemusnahan** (dengan persetujuan Kepala Bank Darah) serta **hemovigilans**.
+- **UTD PMI:** tanggapi permintaan stok, input manifest pengiriman, putuskan retur, dan terbitkan recall. Recall memblokir stok, menahan kantong di ruangan, dan memicu lookback pasien.
+- **Blood tracking:** timeline per kantong (siapa, kapan, status apa; log append-only), telusur donor ↔ pasien.
+- **Notifikasi otomatis:** stok menipis, mendekati/sudah kedaluwarsa, tersimpan lama, karantina terlalu lama, permintaan baru, dan transaksi lain. Ambang dapat diatur.
+- **Laporan + ekspor CSV:** stok, penerimaan, pengeluaran, permintaan, kedaluwarsa & pemusnahan, pasokan UTD, hemovigilans, dan riwayat tracking. Tersedia juga audit log.
+
+Hak akses ditegakkan di backend (`bdrs_store.PERMISSIONS`). Dokter, perawat, dan unit layanan hanya melihat data unitnya; akun UTD hanya melihat data UTD-nya.
+
+## Struktur kode
+
+| File | Isi |
+|---|---|
+| `simrs.py` | Entry point: login, sesi, header, navigasi per peran |
+| `bdrs_pages.py` | Semua halaman |
+| `bdrs_ui.py` | Komponen tampilan (kartu, timeline, stepper, QR, scanner) dan CSS |
+| `bdrs_store.py` | Backend: skema SQLite, aturan alur kerja, hak akses, notifikasi, laporan, data contoh |
+| `.streamlit/config.toml` | Tema warna |
+| `tests/` | Uji alur kerja (TC-01–TC-12) dan smoke test tampilan per peran |
+
+## Pengujian
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest -v test_bdrs_workflow test_streamlit_ui
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Pengujian membuat database sementara dan menjalankan alur order melalui UI; data demo lokal tidak dihapus atau diubah.
-
-## Deploy ke Streamlit Community Cloud
-
-1. Commit dan push `simrs.py`, `bdrs_store.py`, `flowchart_bdrs.md`, `requirements.txt`, serta `.streamlit/config.toml` ke repository GitHub.
-2. Masuk ke [Streamlit Community Cloud](https://share.streamlit.io/) dengan GitHub dan pilih **Create app**.
-3. Pilih repository, branch, dan entrypoint `simrs.py`, lalu deploy. Pilih versi Python yang selaras dengan lingkungan pengembangan bila opsi versi ditampilkan.
-4. Untuk pembaruan berikutnya, push commit ke branch yang digunakan aplikasi.
-
-Community Cloud memasang dependensi dari `requirements.txt`; pin versi di file tersebut menjaga lingkungan deploy konsisten. Lihat [panduan deploy resmi](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) dan [panduan dependensi](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).
-
-### Batasan penyimpanan
-
-Database SQLite lokal cocok untuk prototipe/demo. Penyimpanan berkas lokal pada Community Cloud tidak dijamin persisten dan dapat hilang saat aplikasi di-restart atau dipindah. Untuk aplikasi multi-pengguna atau data yang harus bertahan, gunakan database terkelola eksternal dan jangan masukkan data pasien nyata ke prototipe ini. Lihat [dokumentasi resmi koneksi data dan penyimpanan](https://docs.streamlit.io/develop/concepts/connections/connecting-to-data).
-
-## Fitur
-
-- Login username/password dengan hash PBKDF2, tiga akun awal berbasis peran, sesi 30 menit, dan ganti password wajib saat pertama masuk; menu mengikuti peran akun.
-- Order darah dengan consent, sampel dan crossmatch, registrasi serta filter stok, serah terima dua petugas, monitoring transfusi, Blood Tracking, audit log, dan sembilan diagram Mermaid.
-- Transisi status kantong mengikuti tabel Diagram 3 di `flowchart_bdrs.md`. Transisi yang ditolak tidak mengubah status dan tetap masuk audit log.
-- Database menyiapkan seed unit, order, dan sampel saat tabel terkait kosong.
+Pengujian memakai database sementara, sehingga data demo lokal tidak berubah.
 
 ## Batasan prototipe
 
-- Akun awal demo memakai password publik di bawah dan wajib diganti. Belum tersedia administrasi akun, reset password terverifikasi, MFA, atau integrasi SSO/LDAP; ini belum cukup sebagai autentikasi produksi.
-- Pemilihan kantong untuk crossmatch memakai exact-match golongan darah dan komponen. Ini bukan algoritme kompatibilitas transfusi yang lengkap.
-- Batas stok minimum diset melalui halaman; validasi stok, waktu di luar penyimpanan, pemeriksaan khusus, dan keputusan klinis harus disesuaikan SOP rumah sakit.
-- Transisi dan audit didesain untuk demo satu aplikasi lokal; belum ada pengamanan multi-user, backup, atau jaminan durability database produksi.
-- Seluruh alur wajib direview tenaga medis berwenang serta disesuaikan dengan SOP dan regulasi sebelum penggunaan nyata.
-
-### Login pertama kali
-
-Database demo otomatis menyiapkan akun berikut jika tabel pengguna masih kosong. Password disimpan sebagai hash dan aplikasi mewajibkan penggantian saat login pertama.
-
-| Username | Password awal | Peran |
-|---|---|---|
-| `dokter.demo` | `DemoDokter!2026` | Dokter |
-| `perawat.demo` | `DemoPerawat!2026` | Perawat |
-| `bdrs.demo` | `DemoBDRS!2026` | Petugas BDRS |
-
-Kredensial tersebut hanya untuk data dummy lokal. Jangan deploy dengan akun demo/password awal dan jangan gunakan untuk data pasien nyata.
-
-## Evaluasi kesiapan alur
-
-Aplikasi ini siap dijalankan sebagai demo/pelatihan lokal dengan data dummy. Cakupan aplikasi saat ini belum setara dengan seluruh sembilan diagram spesifikasi:
-
-| Alur | Cakupan aplikasi | Pekerjaan yang masih diperlukan |
-|---|---|---|
-| Permintaan dan transfusi rutin | Order, consent, sampel, hasil crossmatch, reservasi, dua petugas, tanda vital, hasil, reaksi | Integrasi identitas pasien/gelang, dokumentasi klinis dan billing |
-| Penerimaan dan stok | Registrasi, status, lokasi, kedaluwarsa, filter, stok minimum | Dokumen/suhu kiriman, inspeksi rinci, sensor suhu, alarm dan tindakan korektif |
-| Blood Tracking | Riwayat status unit, tautan order/pasien, ID donor tersandi; simulasi recall menelusuri semua unit donor, mengarantina/menarik sesuai status, dan mencatat order/pasien terdampak | Notifikasi klinis/UTD otomatis, daftar tindak lanjut pasien, otorisasi recall dan bukti komunikasi |
-| Darurat/Cito | Urgensi Cito dicatat pada order | Persetujuan pelepasan emergensi, override berotorisasi, MTP dan rekonsiliasi pemeriksaan |
-| Masalah sampel | Tolak dengan alasan dan buat sampel ulang | Identitas dua titik, jenis tabung, waktu ambil, masa berlaku, volume dan kondisi sampel |
-| Crossmatch tidak cocok | Keputusan inkompatibel menghentikan pelepasan | Identifikasi antibodi, pemeriksaan lanjutan, validator dan dokumentasi metode/reagen |
-| Pembatalan | Batalkan order dan lepaskan unit mengikuti transisi | Pindah ruangan, pasien pulang/meninggal, saksi dan berita acara retur/pemusnahan |
-| Reaksi transfusi | Catat uraian, tutup episode aktif dan karantina unit | Investigasi terstruktur, derajat, tindak lanjut pasien, laporan eksternal dan hemovigilans |
-| Administrasi dan mutu | Audit log dasar | Pengguna/password, hak akses teruji, QC reagen/alat, downtime, billing, retensi dan ekspor mutu |
-
-### Sebelum pemakaian klinis
-
-- Pemilih peran di sidebar adalah simulasi, bukan login atau kontrol akses. Siapa pun yang dapat membuka aplikasi dapat memilih peran lain.
-- SQLite dan penyimpanan berkas lokal ditujukan untuk satu mesin/demo. Community Cloud tidak menjamin berkas lokal tetap ada setelah restart; gunakan database terkelola untuk data yang harus persisten.
-- Pencocokan golongan/komponen adalah exact-match untuk demonstrasi, bukan aturan kompatibilitas klinis. Jangan masukkan data pasien atau donor nyata.
-- Alur pasien dan produk perlu mempertahankan identifikasi yang benar, pelabelan, dan ketertelusuran dua arah. Aturan teknisnya harus ditetapkan bersama penanggung jawab BDRS, transfusionis, mutu, keamanan informasi, dan tim rekam medis.
-- Karena spesifikasi sendiri menandai aturan cito, rentang suhu, masa berlaku sampel, recall, pengembalian, serta retensi audit sebagai keputusan lokal, fitur tersebut tidak boleh diaktifkan dengan asumsi default dari prototipe.
+- SQLite lokal hanya untuk demo satu mesin. Belum ada backup, MFA/SSO, integrasi SIMRS induk, maupun sensor suhu.
+- Pemilihan kantong memakai kecocokan golongan & komponen yang persis sama, bukan algoritme kompatibilitas klinis lengkap.
+- Ambang (kedaluwarsa, masa berlaku sampel, batas waktu di luar penyimpanan, dan lainnya) adalah nilai contoh. Semuanya harus ditetapkan sesuai SOP rumah sakit dan ditinjau tenaga medis berwenang sebelum dipakai.
