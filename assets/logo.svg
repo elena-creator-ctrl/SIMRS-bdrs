@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="44" viewBox="0 0 220 44">
+  <rect x="0" y="2" width="40" height="40" rx="10" fill="#B3122E"/>
+  <path d="M20 9c-5 7-9 12-9 17a9 9 0 0 0 18 0c0-5-4-10-9-17z" fill="#fff"/>
+  <text x="52" y="21" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">SIMRS BDRS</text>
+  <text x="52" y="37" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="11" fill="#8B919A">Blood Tracking System</text>
+</svg>
