@@ -90,35 +90,36 @@ def login_page() -> None:
             '<br><span class="dummy-chip">PROTOTIPE · SELURUH DATA ADALAH DUMMY</span></div>')
     with right:
         st.write("")
-        U.md('<p class="page-title">Masuk</p><p class="page-sub">Gunakan akun yang diberikan administrator SIMRS.</p>')
-        with st.form("login", border=False):
-            username = st.text_input("Username", key="login_user")
-            password = st.text_input("Kata sandi", type="password", key="login_pass")
-            submitted = st.form_submit_button("Masuk", type="primary", width="stretch")
-        if submitted:
-            try:
-                user = S.authenticate(username, password)
-            except S.WorkflowError as exc:
-                st.error(str(exc))
-            else:
-                st.session_state["user"] = user
-                st.session_state["last_active"] = time.time()
-                st.rerun()
-        with st.expander("Lupa kata sandi?"):
-            value = st.text_input("Username atau e-mail", key="forgot_value")
-            if st.button("Kirim permintaan reset"):
+        with st.container(key="login_card"):
+            U.md('<p class="page-title">Masuk</p><p class="page-sub">Gunakan akun yang diberikan administrator SIMRS.</p>')
+            with st.form("login", border=False):
+                username = st.text_input("Username", key="login_user")
+                password = st.text_input("Kata sandi", type="password", key="login_pass")
+                submitted = st.form_submit_button("Masuk", type="primary", width="stretch")
+            if submitted:
                 try:
-                    S.request_password_reset(value)
-                    st.success("Permintaan diteruskan ke admin SIMRS. Admin akan menghubungi Anda setelah verifikasi identitas.")
+                    user = S.authenticate(username, password)
                 except S.WorkflowError as exc:
                     st.error(str(exc))
-        with st.expander("Akun demo (kata sandi semua: Demo1234)", expanded=True):
-            for username_, full_name, role, unit in S.DEMO_ACCOUNTS:
-                cols = st.columns([1.2, 3.5, 1], vertical_alignment="center")
-                cols[0].markdown(f"`{username_}`")
-                cols[1].markdown(f"{full_name}<br><span class='li-sub'>{role}{' · ' + unit if unit else ''}</span>",
-                                 unsafe_allow_html=True)
-                cols[2].button("Pakai", key=f"demo_{username_}", on_click=_fill_demo, args=(username_,))
+                else:
+                    st.session_state["user"] = user
+                    st.session_state["last_active"] = time.time()
+                    st.rerun()
+            with st.expander("Lupa kata sandi?"):
+                value = st.text_input("Username atau e-mail", key="forgot_value")
+                if st.button("Kirim permintaan reset"):
+                    try:
+                        S.request_password_reset(value)
+                        st.success("Permintaan diteruskan ke admin SIMRS. Admin akan menghubungi Anda setelah verifikasi identitas.")
+                    except S.WorkflowError as exc:
+                        st.error(str(exc))
+            with st.expander("Akun demo (kata sandi semua: Demo1234)", expanded=True):
+                for username_, full_name, role, unit in S.DEMO_ACCOUNTS:
+                    cols = st.columns([1.2, 3.5, 1], vertical_alignment="center")
+                    cols[0].markdown(f"`{username_}`")
+                    cols[1].markdown(f"{full_name}<br><span class='li-sub'>{role}{' · ' + unit if unit else ''}</span>",
+                                     unsafe_allow_html=True)
+                    cols[2].button("Pakai", key=f"demo_{username_}", on_click=_fill_demo, args=(username_,))
 
 
 def force_password_page() -> None:
@@ -149,9 +150,16 @@ def _do_search() -> None:
 
 
 def header(me: dict) -> None:
-    cols = st.columns([5, 3, 1.1, 1, 2.2], vertical_alignment="center")
+    with st.container(key="topbar"):
+        _header_bar(me)
+    if st.session_state.pop("go_tracking", False):
+        U.go("tracking")
+
+
+def _header_bar(me: dict) -> None:
+    cols = st.columns([4, 3, 1.3, 1.2, 2.2], vertical_alignment="center")
     with cols[0]:
-        U.md('<span class="dummy-chip">DATA DUMMY</span>')
+        U.md('<span class="dummy-chip">● PROTOTIPE · DATA DUMMY</span>')
     if U.has_page("tracking"):
         cols[1].text_input("Cari kantong", key="global_search", placeholder="🔎 Cari ID unit / no. kantong",
                            label_visibility="collapsed", on_change=_do_search)
@@ -179,8 +187,6 @@ def header(me: dict) -> None:
             U.go("profil")
         if st.button("Keluar", key="hdr_out", icon=":material/logout:", width="stretch"):
             logout()
-    if st.session_state.pop("go_tracking", False):
-        U.go("tracking")
 
 
 def sidebar_brand(me: dict) -> None:
