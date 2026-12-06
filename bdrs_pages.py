@@ -78,7 +78,7 @@ def _dashboard_bdrs(me: dict) -> None:
     k = S.dashboard_kpis()
     settings = S.get_settings()
     U.kpi_row([
-        ("Stok tersedia", k["stok_tersedia"], "kantong layak & belum kedaluwarsa", "green"),
+        ("Stok tersedia", k["stok_tersedia"], "kantong layak & belum kedaluwarsa", "dark"),
         ("Darah masuk hari ini", k["masuk_hari_ini"], "kantong diterima", "blue"),
         ("Darah keluar hari ini", k["keluar_hari_ini"], "kantong didistribusikan", "violet"),
         ("Permintaan menunggu", k["permintaan_menunggu"], f'{k["permintaan_diproses"]} sedang diproses', "amber"),
@@ -102,7 +102,7 @@ def _dashboard_bdrs(me: dict) -> None:
         with U.panel("inout", "Darah masuk & keluar", "7 hari terakhir (kantong)"):
             frame = pd.DataFrame(S.inout_last_days(7))
             frame["Tanggal"] = pd.to_datetime(frame["Tanggal"])
-            st.bar_chart(frame, x="Tanggal", y=["Masuk", "Keluar"], color=["#B3122E", "#9AA0A8"], stack=False,
+            st.bar_chart(frame, x="Tanggal", y=["Masuk", "Keluar"], color=[U.BRAND, "#2A2D34"], stack=False,
                          height=250, x_label="", y_label="Kantong")
         with U.panel("komposisi", "Komposisi status kantong", "Seluruh kantong yang pernah tercatat"):
             composition = S.status_composition()
@@ -627,7 +627,7 @@ def _request_detail(me: dict, request_id: str) -> None:
             f'{chip(request["status"])} {chip(request["priority"])} {chip("Sampel: " + request["sample_status"], U.STATUS_TONE.get(request["sample_status"]))}',
             unsafe_allow_html=True)
         head[1].markdown(
-            f'<div style="text-align:right"><span style="font-size:1.6rem;font-weight:800;color:#B3122E">'
+            f'<div style="text-align:right"><span style="font-size:1.6rem;font-weight:800;color:{U.BRAND}">'
             f'{esc(request["abo"])}{esc(request["rhesus"])}</span> &nbsp;<b>{esc(request["component"])} × {request["quantity"]}</b>'
             f'<div class="li-sub">dialokasikan {progress["allocated"]} · dalam uji {progress["in_test"]} · '
             f'dikeluarkan {progress["issued"]}</div></div>', unsafe_allow_html=True)
