@@ -37,6 +37,8 @@ Halaman login punya tombol **Pakai** untuk mengisi akun demo. Akun baru buatan a
 - **Pengembalian & pemusnahan** (dengan persetujuan Kepala Bank Darah) serta **hemovigilans**.
 - **UTD PMI:** tanggapi permintaan stok, input manifest pengiriman, putuskan retur, dan terbitkan recall. Recall memblokir stok, menahan kantong di ruangan, dan memicu lookback pasien.
 - **Blood tracking:** timeline per kantong (siapa, kapan, status apa; log append-only), telusur donor ↔ pasien.
+- **Perkiraan stok habis:** stok tersedia dibagi rata-rata pemakaian harian (7/14/30 hari). Hanya perkiraan kasar.
+- **Suhu penyimpanan:** pencatatan manual suhu kulkas, agitator, dan freezer; di luar batas wajib diisi tindakan dan memicu notifikasi.
 - **Notifikasi otomatis:** stok menipis, mendekati/sudah kedaluwarsa, tersimpan lama, karantina terlalu lama, permintaan baru, dan transaksi lain. Ambang dapat diatur.
 - **Laporan + ekspor CSV:** stok, penerimaan, pengeluaran, permintaan, kedaluwarsa & pemusnahan, pasokan UTD, hemovigilans, dan riwayat tracking. Tersedia juga audit log.
 
@@ -49,6 +51,8 @@ Hak akses ditegakkan di backend (`bdrs_store.PERMISSIONS`). Dokter, perawat, dan
 | `simrs.py` | Entry point: login, sesi, header, navigasi per peran |
 | `bdrs_pages.py` | Semua halaman |
 | `bdrs_ui.py` | Komponen tampilan (kartu, timeline, stepper, QR, scanner) dan CSS |
+| `bdrs_perkiraan.py` | Perkiraan stok habis (hanya membaca data) |
+| `bdrs_suhu.py` | Pencatatan suhu penyimpanan (tabel `suhu_log`) |
 | `bdrs_store.py` | Backend: skema SQLite, aturan alur kerja, hak akses, notifikasi, laporan, data contoh |
 | `.streamlit/config.toml` | Tema warna |
 | `tests/` | Uji alur kerja (TC-01–TC-12) dan smoke test tampilan per peran |
