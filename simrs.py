@@ -10,7 +10,9 @@ from pathlib import Path
 import streamlit as st
 
 import bdrs_pages as P
+import bdrs_perkiraan as F
 import bdrs_store as S
+import bdrs_suhu as T
 import bdrs_ui as U
 
 SESSION_TIMEOUT_SECONDS = 30 * 60
@@ -23,6 +25,7 @@ st.set_page_config(page_title="SIMRS BDRS · Blood Tracking", page_icon="🩸", 
 @st.cache_resource(show_spinner="Menyiapkan database & data contoh (sekali saja)…")
 def _init_database() -> str:
     S.init_db(seed=True)
+    T.init_table()
     return str(S.DB_PATH)
 
 
@@ -51,6 +54,9 @@ PAGE_DEFS = [
     ("pmi_permintaan", "Permintaan stok", ":material/inbox:", P.page_pmi_permintaan, "UTD PMI", {S.ROLE_PMI}),
     ("pmi_manifest", "Manifest pengiriman", ":material/local_shipping:", P.page_pmi_manifest, "UTD PMI", {S.ROLE_PMI}),
     ("pmi_retur", "Retur & recall", ":material/assignment_return:", P.page_pmi_retur, "UTD PMI", {S.ROLE_PMI}),
+    ("perkiraan", "Perkiraan stok", ":material/trending_down:", F.page_perkiraan, "Operasional BDRS",
+     BDRS | {S.ROLE_ADMIN}),
+    ("suhu", "Suhu penyimpanan", ":material/thermostat:", T.page_suhu, "Operasional BDRS", BDRS | {S.ROLE_ADMIN}),
     ("scan", "QR & scan", ":material/qr_code_scanner:", P.page_scan, "Pelacakan", BDRS | {S.ROLE_ADMIN}),
     ("tracking", "Blood tracking", ":material/timeline:", P.page_tracking, "Pelacakan", BDRS | {S.ROLE_ADMIN}),
     ("laporan", "Laporan & ekspor", ":material/summarize:", P.page_laporan, "Manajemen", BDRS | {S.ROLE_ADMIN}),

@@ -234,6 +234,7 @@ PERMISSIONS: dict[str, set[str]] = {
     "audit.view": {ROLE_ADMIN, ROLE_KEPALA},
     "users.manage": {ROLE_ADMIN},
     "settings.manage": {ROLE_KEPALA, ROLE_ADMIN},
+    "suhu.record": {ROLE_PETUGAS, ROLE_KEPALA},
 }
 PERMISSION_LABELS = {
     "unit.receive": "Input penerimaan darah",
@@ -264,6 +265,7 @@ PERMISSION_LABELS = {
     "audit.view": "Lihat audit log",
     "users.manage": "Kelola pengguna & hak akses",
     "settings.manage": "Atur ambang peringatan",
+    "suhu.record": "Catat suhu penyimpanan",
 }
 
 SYSTEM_ACTOR = {"id": 0, "username": "sistem", "full_name": "Sistem", "role": "Sistem", "service_unit": None}
@@ -2231,7 +2233,7 @@ NOTIFICATION_RULES = [
     ("Darah dikeluarkan / dikembalikan", "Transaksi distribusi", "Bank darah dan unit tujuan", "Otomatis (transaksi)"),
     ("Reaksi transfusi", "Laporan dari ruangan", "Bank darah, kepala, dokter unit", "Otomatis (transaksi)"),
     ("Kiriman / retur / recall UTD", "Transaksi dengan UTD PMI", "Bank darah, UTD", "Otomatis (transaksi)"),
-    ("Suhu penyimpanan", "Data sensor di luar batas SOP", "Petugas, kepala", "Butuh integrasi sensor (pengembangan lanjutan)"),
+    ("Suhu penyimpanan", "Catatan suhu di luar batas", "Petugas, kepala", "Otomatis saat dicatat manual (sensor: pengembangan lanjutan)"),
 ]
 
 
