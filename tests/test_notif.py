@@ -8,6 +8,7 @@ import time
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 from zoneinfo import ZoneInfo
 
 _TMP = tempfile.mkdtemp(prefix="bdrs_notif_")
@@ -40,6 +41,22 @@ class Html(unittest.TestCase):
 class Clock(unittest.TestCase):
     """Jam harus selalu WIB, apa pun zona waktu server."""
 
+    def test_now_is_wib_for_any_server_zone_simulated(self):
+        """Berjalan di semua OS: jam server dipalsukan lewat datetime di bdrs_store."""
+        instant = datetime(2026, 12, 10, 8, 0, tzinfo=ZoneInfo("UTC"))   # = 15.00 WIB
+        for zone in ("UTC", "America/New_York", "Pacific/Honolulu", "Asia/Jakarta"):
+            server = ZoneInfo(zone)
+
+            class FakeDatetime(datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    # Tanpa tz: jam lokal server (naive). Dengan tz: jam di zona yang diminta.
+                    return instant.astimezone(tz) if tz else instant.astimezone(server).replace(tzinfo=None)
+
+            with mock.patch.object(S, "datetime", FakeDatetime):
+                self.assertEqual(S.now(), datetime(2026, 12, 10, 15, 0), zone)
+
+    @unittest.skipUnless(hasattr(time, "tzset"), "time.tzset() hanya ada di Linux/macOS")
     def test_now_is_wib_even_if_server_is_utc_or_elsewhere(self):
         original = os.environ.get("TZ")
         try:
