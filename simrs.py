@@ -11,6 +11,7 @@ import streamlit as st
 
 import bdrs_pages as P
 import bdrs_perkiraan as F
+import bdrs_popup as PU
 import bdrs_store as S
 import bdrs_suhu as T
 import bdrs_ui as U
@@ -215,6 +216,7 @@ def wrap(fn, me: dict):
         U.inject_css()
         header(me)
         U.show_flash()
+        PU.show_popups(me)
         fn()
     runner.__name__ = fn.__name__
     return runner
