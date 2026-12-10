@@ -15,6 +15,10 @@ import bdrs_store as S
 import bdrs_suhu as T
 import bdrs_ui as U
 
+import addons  # tampilan & fitur tambahan
+
+addons.install()
+
 SESSION_TIMEOUT_SECONDS = 30 * 60
 ASSETS = Path(__file__).resolve().parent / "assets"
 
