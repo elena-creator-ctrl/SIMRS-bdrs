@@ -509,11 +509,11 @@ def page_bantuan() -> None:
 
 # Isi bagian ini bersama tim (nama dan peran bisa diubah langsung di sini).
 TEAM = [
-    ("Elena", "Pengembang awal aplikasi & flowchart"),
-    ("Arya", "Penyempurnaan sesuai blueprint"),
-    ("Nazwa", "Add-on tampilan & fitur tambahan"),
-    ("Gabby", "Anggota tim"),
-    ("Bella", "Anggota tim"),
+    ("Elena", "Merancang dan mengembangkan versi awal aplikasi, struktur basis data, serta flowchart alur kerja bank darah"),
+    ("Arya", "Merancang ulang dan mengembangkan aplikasi sesuai blueprint, pengujian alur kerja, serta panduan peran, fitur, dan demo"),
+    ("Gabby", "Merancang dan mengembangkan tema warna, logo, serta komponen tampilan antarmuka agar aplikasi rapi dan konsisten"),
+    ("Bella", "Merancang dan mengembangkan fitur perkiraan stok, pencatatan suhu penyimpanan, serta pengujian fitur baru"),
+    ("Nazwa", "Merancang dan mengembangkan add-on peta penyimpanan, kalender kedaluwarsa, analitik, mode monitor, fitur per role, serta peningkatan pengalaman pengguna"),
 ]
 FLOWCHART_URL = "https://elena-creator-ctrl.github.io/SIMRS-bdrs/flowchart_bdrs.html"
 
