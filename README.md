@@ -54,6 +54,10 @@ Hak akses ditegakkan di backend (`bdrs_store.PERMISSIONS`). Dokter, perawat, dan
 | `bdrs_perkiraan.py` | Perkiraan stok habis (hanya membaca data) |
 | `bdrs_suhu.py` | Pencatatan suhu penyimpanan (tabel `suhu_log`) |
 | `bdrs_store.py` | Backend: skema SQLite, aturan alur kerja, hak akses, notifikasi, laporan, data contoh |
+| `addons/` | Add-on tampilan dan halaman tambahan (lihat [README_ADDON.md](README_ADDON.md)) |
+| `assets/` | Logo aplikasi |
+| `flowchart_bdrs.html` / `.md` | Sembilan flowchart alur kerja |
+| `Panduan_Peran_Fitur_Demo_SIMRS_BDRS.docx` | Panduan peran, fitur, dan skenario demo |
 | `.streamlit/config.toml` | Tema warna |
 | `tests/` | Uji alur kerja (TC-01–TC-12) dan smoke test tampilan per peran |
 
@@ -65,6 +69,11 @@ Hak akses ditegakkan di backend (`bdrs_store.PERMISSIONS`). Dokter, perawat, dan
 
 Pengujian memakai database sementara, sehingga data demo lokal tidak berubah.
 
+## Menjalankan di Streamlit Community Cloud
+
+1. Hubungkan repositori ini ke Streamlit Community Cloud dan pilih `simrs.py` sebagai file utama.
+2. Database SQLite di Cloud bersifat sementara dan bisa kembali ke data contoh saat aplikasi dimulai ulang.
+
 ## Batasan prototipe
 
 - SQLite lokal hanya untuk demo satu mesin. Belum ada backup, MFA/SSO, integrasi SIMRS induk, maupun sensor suhu.
@@ -74,3 +83,15 @@ Pengujian memakai database sementara, sehingga data demo lokal tidak berubah.
 ## Add-on
 
 Tampilan dan fitur tambahan dijelaskan di [README_ADDON.md](README_ADDON.md).
+
+## Kontributor
+
+| Nama | Kontribusi |
+|---|---|
+| Elena | Pembuat repositori dan versi awal aplikasi: struktur basis data, serta flowchart alur kerja bank darah |
+| Arya | Pengembangan ulang aplikasi sesuai blueprint, pengujian alur kerja, serta panduan peran, fitur, dan demo |
+| Gabby | Tema warna, logo, dan komponen tampilan antarmuka |
+| Bella | Fitur perkiraan stok, pencatatan suhu penyimpanan, dan pengujiannya |
+| Nazwa | Add-on peta penyimpanan, kalender kedaluwarsa, analitik, mode monitor, fitur per role, dan peningkatan pengalaman pengguna |
+
+Riwayat lengkap ada di [daftar commit](https://github.com/elena-creator-ctrl/SIMRS-bdrs/commits/main/). Commit awal berjudul "Add files via upload" adalah unggahan versi pertama aplikasi oleh Elena.
