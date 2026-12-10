@@ -22,8 +22,9 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", 
 # Palet hitam-merah:
 #   merah utama #C8102E · merah gelap #8F0B21 · hitam #0E0F12 · abu latar #F4F4F6 · garis #E4E4E7
 CSS = """
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-html, body, .stApp, .stMarkdown, button, input, textarea, select { font-family: 'Inter', system-ui, sans-serif; }
+html, body, .stApp, .stMarkdown, button, input, textarea, select {
+  font-family: "Times New Roman", Times, serif;
+}
 .stApp { background: #F4F4F6; }
 .block-container { padding-top: 1.4rem; padding-bottom: 3rem; max-width: 1440px; }
 h1, h2, h3 { letter-spacing: -0.015em; color: #0E0F12; }
@@ -47,12 +48,6 @@ h1, h2, h3 { letter-spacing: -0.015em; color: #0E0F12; }
   box-shadow: inset 3px 0 0 #E11D3F; }
 [data-testid="stSidebarNav"] a[aria-current="page"] span { color: #fff !important; font-weight: 600; }
 [data-testid="stSidebarNav"] a[aria-current="page"] [data-testid="stIconMaterial"] { color: #FF4D67 !important; }
-.brand { display:flex; align-items:center; gap:.65rem; padding:.2rem 0 .6rem 0; }
-.brand-mark { width:38px; height:38px; border-radius:10px; background: linear-gradient(145deg,#E01E3C,#8F0B21);
-  display:flex; align-items:center; justify-content:center; color:#fff !important; font-weight:800; font-size:.95rem;
-  box-shadow: 0 6px 18px rgba(200,16,46,.35); }
-.brand-name { font-weight:800; color:#fff !important; line-height:1.1; letter-spacing:-.01em; }
-.brand-sub { font-size:.72rem; color:#8B919A !important; }
 .side-user { background:#16171B; border:1px solid #24272D; border-radius:10px; padding:.65rem .75rem;
   margin-top:.6rem; font-size:.78rem; line-height:1.45; }
 .side-user b { color:#fff !important; font-size:.84rem; }
@@ -199,18 +194,12 @@ div[class*="st-key-panel_"] { background:#fff; border-radius:12px !important; bo
 .login-hero { background: radial-gradient(circle at 90% 8%, rgba(200,16,46,.55) 0%, rgba(200,16,46,0) 42%),
   radial-gradient(circle at 0% 100%, rgba(143,11,33,.45) 0%, rgba(143,11,33,0) 45%),
   linear-gradient(160deg, #0B0C0F 0%, #131418 55%, #1E0A0F 100%);
-  border-radius:18px; padding:36px 34px; color:#fff; min-height:560px; border:1px solid #1F2126;
+  border-radius:18px; padding:28px 30px; color:#fff; min-height:320px; border:1px solid #1F2126;
   box-shadow: 0 20px 40px rgba(14,15,18,.18); }
 .login-hero h1 { color:#fff; font-size:2.05rem; font-weight:800; margin:1rem 0 .5rem 0; line-height:1.15; letter-spacing:-.02em; }
 .login-hero p { color:#B9BDC4; font-size:.92rem; line-height:1.6; }
-.login-hero ul { list-style:none; padding-left:0; margin-top:1rem; }
-.login-hero li { color:#E6E8EC; font-size:.88rem; margin:.5rem 0; display:flex; gap:.6rem; align-items:flex-start; }
-.login-hero li:before { content:"✓"; color:#FF4D67; font-weight:800; }
 div.st-key-login_card { background:#fff; border:1px solid #E4E4E7; border-radius:16px; padding:1.6rem 1.6rem 1rem 1.6rem;
   box-shadow: 0 10px 30px rgba(14,15,18,.06); }
-.dummy-chip { display:inline-block; background:rgba(200,16,46,.07); color:#A00D27; border:1px solid rgba(200,16,46,.28);
-  border-radius:6px; padding:3px 10px; font-size:.7rem; font-weight:700; letter-spacing:.06em; }
-.login-hero .dummy-chip { background:rgba(255,255,255,.07); color:#FFC2CC; border-color:rgba(255,255,255,.18); }
 """
 
 STATUS_TONE: dict[str, str] = {
@@ -498,9 +487,9 @@ def qr_grid(units: Sequence[dict[str, Any]]) -> None:
 def label_sheet_html(units: Sequence[dict[str, Any]]) -> bytes:
     """Lembar label siap cetak (buka di browser lalu Ctrl+P)."""
     css = (".qr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}"
-           ".qr-label{border:1px dashed #999;border-radius:8px;padding:8px;text-align:center;font-family:Arial,sans-serif;"
+           ".qr-label{border:1px dashed #999;border-radius:8px;padding:8px;text-align:center;font-family:'Times New Roman',Times,serif;"
            "page-break-inside:avoid}.qr-label img{width:120px;height:120px}.qr-id{font-weight:700;font-size:13px}"
-           ".qr-meta{font-size:11px;color:#333}h3{font-family:Arial,sans-serif}")
+           ".qr-meta{font-size:11px;color:#333}h3{font-family:'Times New Roman',Times,serif}")
     body = "".join(qr_label_html(unit) for unit in units)
     return (f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>Label QR kantong</title><style>{css}</style>"
             f"</head><body><h3>Label QR kantong darah — BDRS (data dummy)</h3><div class='qr-grid'>{body}</div>"

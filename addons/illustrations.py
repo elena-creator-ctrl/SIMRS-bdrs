@@ -51,7 +51,7 @@ def blood_badge(group: str, size: int = 42) -> str:
             "<defs><linearGradient id='axg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#E01E3C'/>"
             "<stop offset='1' stop-color='#8F0B21'/></linearGradient></defs>"
             f"<text x='20' y='31' text-anchor='middle' font-size='11' font-weight='800' fill='#fff' "
-            f"font-family='Inter,sans-serif'>{label}</text></svg>")
+            f"font-family='Times New Roman,Times,serif'>{label}</text></svg>")
 
 
 def empty(text: str, hint: str = "") -> str:

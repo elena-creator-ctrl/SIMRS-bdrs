@@ -28,7 +28,7 @@ LEVELS: dict[str, dict[str, Any]] = {
 
 CSS = """
 .nf-stack { position: fixed; top: 150px; right: 24px; z-index: 1000050; width: min(420px, calc(100vw - 32px));
-  display: flex; flex-direction: column; gap: 12px; pointer-events: none; font-family: 'Inter', system-ui, sans-serif; }
+  display: flex; flex-direction: column; gap: 12px; pointer-events: none; font-family: 'Times New Roman', Times, serif; }
 .nf-card { position: relative; pointer-events: auto; display: flex; gap: 14px; align-items: flex-start;
   background: #FFFFFF; border: 1px solid #E4E4E7; border-left: 6px solid var(--nf-color); border-radius: 0.8rem;
   padding: 14px 16px 18px 14px; box-shadow: 0 14px 38px rgba(14,15,18,.22), 0 2px 6px rgba(14,15,18,.10); overflow: hidden;

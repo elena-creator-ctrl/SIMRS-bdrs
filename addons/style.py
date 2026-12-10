@@ -61,11 +61,14 @@ div[class*="st-key-panel_"]:hover { box-shadow: 0 12px 28px -20px rgba(14,15,18,
 ::-webkit-scrollbar-thumb { background:#C9CCD2; border-radius:9px; border:2px solid transparent; background-clip:padding-box; }
 
 /* ============ Ilustrasi login ============ */
-.login-hero { position: relative; overflow: hidden; }
-.login-hero::after { content:""; position:absolute; right:22px; bottom:20px; width:200px; height:170px;
+.login-hero { position: relative; overflow: hidden; padding-right:180px; }
+.login-hero::after { content:""; position:absolute; right:22px; bottom:20px; width:150px; height:125px;
   background: url("__HERO__") no-repeat center / contain; opacity:.95; pointer-events:none;
   animation: axFloat 5s ease-in-out infinite; }
-@media (max-width: 1100px) { .login-hero::after { width:140px; height:120px; opacity:.5; } }
+@media (max-width: 1100px) {
+  .login-hero { padding-right:150px; }
+  .login-hero::after { width:120px; height:104px; opacity:.5; }
+}
 
 /* ============ Komponen add-on ============ */
 .ax-skeleton { height:14px; border-radius:6px; margin:8px 0;
@@ -186,6 +189,7 @@ div[class*="st-key-panel_"]:hover { box-shadow: 0 12px 28px -20px rgba(14,15,18,
   .ax-team { grid-template-columns: 1fr 1fr; }
   .ax-card-v { font-size:1.3rem; }
   .ax-greet { padding:10px; } .ax-greet-ic { width:38px; height:38px; }
+  .login-hero { padding-right:30px; }
   .login-hero::after { display:none; }
 }
 

@@ -87,18 +87,16 @@ def login_page() -> None:
     U.inject_css()
     left, right = st.columns([1.05, 1], gap="large")
     with left:
+        st.image(
+            str(ASSETS / "logo_bank_darah_circle.png"),
+            width=160,
+            alt="Logo Bank Darah untuk Indonesia",
+        )
         U.md(
-            '<div class="login-hero"><div class="brand"><div class="brand-mark">BD</div><div>'
-            '<div class="brand-name">SIMRS BDRS</div><div class="brand-sub">Blood Tracking System</div></div></div>'
+            '<div class="login-hero">'
             '<h1>Setiap kantong darah tercatat, terlacak, dan aman sampai ke pasien.</h1>'
             '<p>Sistem informasi Bank Darah Rumah Sakit: penerimaan dari UTD PMI, karantina & pemeriksaan, permintaan, '
-            'crossmatch, distribusi dengan scan QR, transfusi, hingga hemovigilans.</p><ul>'
-            '<li>Dashboard stok real-time per golongan & komponen</li>'
-            '<li>Penerimaan banyak kantong sekaligus + QR otomatis</li>'
-            '<li>Karantina & kedaluwarsa otomatis terblokir dari distribusi</li>'
-            '<li>Timeline jejak kantong: siapa, kapan, status apa</li>'
-            '<li>Notifikasi otomatis & laporan siap ekspor</li></ul>'
-            '<br><span class="dummy-chip">PROTOTIPE · SELURUH DATA ADALAH DUMMY</span></div>')
+            'crossmatch, distribusi dengan scan QR, transfusi, hingga hemovigilans.</p></div>')
     with right:
         st.write("")
         with st.container(key="login_card"):
@@ -169,8 +167,6 @@ def header(me: dict) -> None:
 
 def _header_bar(me: dict) -> None:
     cols = st.columns([4, 3, 1.3, 1.2, 2.2], vertical_alignment="center")
-    with cols[0]:
-        U.md('<span class="dummy-chip">● PROTOTIPE · DATA DUMMY</span>')
     if U.has_page("tracking"):
         cols[1].text_input("Cari kantong", key="global_search", placeholder="🔎 Cari ID unit / no. kantong",
                            label_visibility="collapsed", on_change=_do_search)
@@ -201,7 +197,9 @@ def _header_bar(me: dict) -> None:
 
 
 def sidebar_brand(me: dict) -> None:
-    st.logo(str(ASSETS / "logo.svg"), size="large", icon_image=str(ASSETS / "logo_icon.svg"))
+    logo = str(ASSETS / "logo_simrs_sidebar.png")
+    icon = str(ASSETS / "logo_bank_darah_circle.png")
+    st.logo(logo, size="large", icon_image=icon)
 
 
 def sidebar_user(me: dict) -> None:
