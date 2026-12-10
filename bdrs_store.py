@@ -23,6 +23,7 @@ import secrets
 import sqlite3
 from collections.abc import Iterator, Sequence
 from datetime import date, datetime, time as dtime, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
 
@@ -294,10 +295,13 @@ class WorkflowError(ValueError):
 # Waktu (bisa "dibekukan" untuk membuat data contoh dan pengujian)
 # --------------------------------------------------------------------------
 _CLOCK: datetime | None = None
+# Server (mis. Streamlit Cloud) berjalan di UTC, jadi zona waktu dipatok ke WIB.
+APP_TZ = ZoneInfo("Asia/Jakarta")
 
 
 def now() -> datetime:
-    return (_CLOCK or datetime.now()).replace(microsecond=0)
+    """Waktu saat ini di WIB (naive, agar tetap kompatibel dengan data tersimpan)."""
+    return (_CLOCK or datetime.now(APP_TZ).replace(tzinfo=None)).replace(microsecond=0)
 
 
 def today() -> date:
