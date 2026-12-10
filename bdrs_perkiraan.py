@@ -16,6 +16,7 @@ import pandas as pd
 import streamlit as st
 
 import bdrs_store as S
+import bdrs_tombol_utd as TU
 import bdrs_ui as U
 
 # Nilai contoh, sesuaikan dengan SOP rumah sakit.
@@ -113,3 +114,5 @@ def page_perkiraan() -> None:
                 formatters={"days_cover": lambda v: "–" if pd.isna(v) else f"{v:g}"})
     st.caption(f"Ini perkiraan kasar, bukan prediksi kebutuhan klinis. \"Data kurang\" berarti keluar kurang dari "
                f"{MIN_ISSUED} kantong pada periode ini. Kantong yang segera kedaluwarsa masih ikut dihitung sebagai stok.")
+    # Tombol tetesan darah di sisi kanan -> langsung ke menu Pasokan UTD.
+    TU.show_button()
