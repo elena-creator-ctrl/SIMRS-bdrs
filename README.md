@@ -70,3 +70,7 @@ Pengujian memakai database sementara, sehingga data demo lokal tidak berubah.
 - SQLite lokal hanya untuk demo satu mesin. Belum ada backup, MFA/SSO, integrasi SIMRS induk, maupun sensor suhu.
 - Pemilihan kantong memakai kecocokan golongan & komponen yang persis sama, bukan algoritme kompatibilitas klinis lengkap.
 - Ambang (kedaluwarsa, masa berlaku sampel, batas waktu di luar penyimpanan, dan lainnya) adalah nilai contoh. Semuanya harus ditetapkan sesuai SOP rumah sakit dan ditinjau tenaga medis berwenang sebelum dipakai.
+
+## Add-on
+
+Tampilan dan fitur tambahan dijelaskan di [README_ADDON.md](README_ADDON.md).
