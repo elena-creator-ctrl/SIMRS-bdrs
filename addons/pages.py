@@ -1,6 +1,6 @@
 """Halaman tambahan (add-on). Didaftarkan ke menu lewat `add_to_sections()`.
 
-Semua halaman hanya MEMBACA data aplikasi asli, kecuali Checklist harian yang
+Semua halaman hanya MEMBACA data aplikasi asli, kecuali checklist harian yang
 menulis ke tabel `addon_checklist_*` miliknya sendiri.
 """
 from __future__ import annotations
