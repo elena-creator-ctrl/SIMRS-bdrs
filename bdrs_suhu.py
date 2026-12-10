@@ -16,6 +16,7 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+import bdrs_notif as N
 import bdrs_store as S
 import bdrs_ui as U
 
@@ -27,6 +28,7 @@ DEVICES: dict[str, tuple[float | None, float]] = {
     "Platelet agitator": (20.0, 24.0),           # TC (trombosit)
     "Freezer plasma −30 °C": (None, -25.0),      # FFP & Cryo
 }
+NEAR_MARGIN = 0.5   # °C: dalam jarak ini dari batas, suhu dianggap mendekati batas
 NORMAL = "Normal"
 OUT_OF_RANGE = "Di luar batas"
 
@@ -58,6 +60,20 @@ def temperature_status(device: str, temperature: float) -> str:
     low, high = DEVICES[device]
     inside = temperature <= high and (low is None or temperature >= low)
     return NORMAL if inside else OUT_OF_RANGE
+
+
+def limit_warning(device: str, temperature: float) -> tuple[str, str] | None:
+    """Pesan pop-up bila suhu di luar atau hampir menyentuh batas. None bila aman."""
+    low, high = DEVICES[device]
+    if temperature_status(device, temperature) == OUT_OF_RANGE:
+        return ("danger", f"{device}: {temperature:g} °C di luar batas ({range_text(device)}). "
+                          "Segera lakukan tindakan dan pastikan kantong aman.")
+    near_high = high - temperature <= NEAR_MARGIN
+    near_low = low is not None and temperature - low <= NEAR_MARGIN
+    if near_high or near_low:
+        side = "batas atas" if near_high else "batas bawah"
+        return ("warning", f"{device}: {temperature:g} °C mendekati {side} ({range_text(device)}). Pantau dan periksa alat.")
+    return None
 
 
 def record_temperature(actor: dict, *, device: str, temperature: float | None, action_taken: str = "") -> str:
@@ -128,6 +144,12 @@ def _input_form(me: dict) -> None:
             if st.form_submit_button("Simpan", type="primary"):
                 if U.act(lambda: record_temperature(me, device=device, temperature=temperature, action_taken=action),
                          lambda status: f"Suhu dicatat: {status}")[0]:
+                    # Langkah: simpan pesan pop-up; ditampilkan setelah halaman dimuat ulang.
+                    st.session_state["suhu_popup"] = limit_warning(device, float(temperature))
+                    # Pengingat umum untuk catatan ini tidak perlu muncul lagi (sudah ada pop-up di atas).
+                    row = latest_temperatures().get(device)
+                    if row:
+                        st.session_state.setdefault("popup_seen", set()).add(f"suhu-out:{device}:{row['id']}")
                     st.session_state["suhu_form_no"] = number + 1
                     st.rerun()
 
@@ -136,6 +158,10 @@ def page_suhu() -> None:
     me = U.user()
     init_table()
     U.page_title("Suhu penyimpanan darah", "Pencatatan manual suhu kulkas, agitator, dan freezer", "Operasional")
+    popup = st.session_state.pop("suhu_popup", None)
+    if popup:
+        level, text = popup
+        N.show([{"level": level, "tag": "Suhu penyimpanan", "text": text}])
     _device_cards()
     st.write("")
 
